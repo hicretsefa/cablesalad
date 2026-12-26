@@ -151,9 +151,16 @@ export function toss(lab: Lab, seed: number): Tossed {
     if (!lost.length) continue; // didnt hurt anyone, try something meaner
     const [first] = lost;
     const say = pick(SAYS) ?? SAYS[0];
-    const goals: Goal[] = lost
-      .slice(0, 3)
-      .map((p) => ({ text: `${p.from} can reach ${p.to}`, test: (x) => x.ping(p.from, p.to) }));
+    const ipOf = (name: string) => {
+      const h = world.devices.get(ids[name]);
+      return h instanceof Host ? h.eth.ip : 0;
+    };
+    const goals: Goal[] = lost.slice(0, 3).map((p) => ({
+      text: `${p.from} can reach ${p.to}`,
+      test: (x) => x.ping(p.from, p.to),
+      // a computer that gets its address from dhcp has none in the saved lab, so theres nothing to type
+      cmd: ipOf(p.to) ? { on: p.from, type: `ping -n 2 ${showIp(ipOf(p.to))}` } : undefined,
+    }));
     goals.push({ text: "Everything else still works", test: (x) => good.every((p) => x.ping(p.from, p.to)) });
     return {
       broke: b.what,

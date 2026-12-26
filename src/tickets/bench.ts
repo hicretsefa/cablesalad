@@ -5,7 +5,8 @@ import { isChatter } from "../engine/packet.ts";
 import { openPage, type Page, ping } from "../engine/tools.ts";
 import type { Device, World } from "../engine/world.ts";
 
-export type Goal = { text: string; test: (b: Bench) => boolean };
+/** cmd is what you would type to see it for yourself */
+export type Goal = { text: string; test: (b: Bench) => boolean; cmd?: { on: string; type: string } };
 export type Result = { text: string; ok: boolean; why?: string };
 
 /**
@@ -96,11 +97,20 @@ export function check(lab: Lab, ids: Record<string, string>, goals: Goal[]): Res
   });
 }
 
-export const opens = (who: string, url: string, text: string): Goal => ({ text, test: (b) => b.page(who, url) });
-export const reaches = (who: string, to: string, text: string): Goal => ({ text, test: (b) => b.ping(who, to) });
+export const opens = (who: string, url: string, text: string): Goal => ({
+  text,
+  test: (b) => b.page(who, url),
+  cmd: { on: who, type: `curl ${url}` },
+});
+export const reaches = (who: string, to: string, text: string): Goal => ({
+  text,
+  test: (b) => b.ping(who, to),
+  cmd: { on: who, type: `ping -n 2 ${to}` },
+});
 /** still locked out. it has to exist and have an address, unplugging someone doesnt count as security */
 export const cannot = (who: string, to: string, text: string): Goal => ({
   text,
+  cmd: { on: who, type: `ping -n 1 ${to}` },
   test: (b) => {
     const h = b.host(who);
     return !!h?.eth.ip && h.ports[0].live && !b.ping(who, to);
@@ -108,6 +118,7 @@ export const cannot = (who: string, to: string, text: string): Goal => ({
 });
 export const gotDhcp = (who: string, net: string, text: string): Goal => ({
   text,
+  cmd: { on: who, type: "ipconfig /renew" },
   test: (b) => {
     const h = b.host(who);
     const [a, bits] = net.split("/");
