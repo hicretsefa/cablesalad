@@ -1,6 +1,16 @@
 import type { Cancel } from "../engine/tools.ts";
 import type { Device } from "../engine/world.ts";
-import { type Args, type Command, closest, compile, complete, options, type Parsed, parse } from "./grammar.ts";
+import {
+  type Args,
+  type Command,
+  closest,
+  compile,
+  complete,
+  type Known,
+  options,
+  type Parsed,
+  parse,
+} from "./grammar.ts";
 
 export type LineKind = "out" | "err" | "in" | "dim" | "good" | "bad";
 export type Print = (text: string, kind?: LineKind) => void;
@@ -32,7 +42,7 @@ export abstract class Shell<D extends Device = Device> {
   /** command lists to try, in this order */
   // biome-ignore lint/suspicious/noExplicitAny: every shell has its own command type
   protected abstract lists(): Command<any>[][];
-  protected hints(): Record<string, string> {
+  protected known(): Known {
     return {};
   }
 
@@ -90,14 +100,14 @@ export abstract class Shell<D extends Device = Device> {
   help(line: string): string {
     const seen = new Map<string, string>();
     for (const list of this.lists())
-      for (const o of options(list, line, this.hints())) if (!seen.get(o.word)) seen.set(o.word, o.help);
+      for (const o of options(list, line, this.known())) if (!seen.get(o.word)) seen.set(o.word, o.help);
     if (!seen.size) return "nothing fits here";
     return columns([...seen].map(([w, h]) => [`  ${w}`, h]));
   }
 
   complete(line: string): string | null {
     for (const list of this.lists()) {
-      const c = complete(list, line);
+      const c = complete(list, line, this.known());
       if (c) return c;
     }
     return null;

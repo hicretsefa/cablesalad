@@ -57,8 +57,9 @@ export class IosShell extends Shell<Gear> {
     if (i === 1) this.mode = "config"; // typed a global command inside an interface, ios lets you do that
   }
 
-  protected hints() {
-    return HINTS;
+  protected known() {
+    const { dev } = this;
+    return { hints: HINTS, ports: (dev instanceof Router ? dev.ifaces : dev.ports).map((p) => p.name) };
   }
 
   exec(line: string) {

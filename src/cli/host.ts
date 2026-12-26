@@ -13,13 +13,14 @@ export class HostShell extends Shell<Host> {
     return [this.dev.kind === "server" ? [...PC, ...SERVER] : PC];
   }
 
-  protected hints() {
-    return {
+  protected known() {
+    const hints = {
       ip: "address settings",
       service: "things this server does",
       ipconfig: "show my address",
       no: "turn something off",
     };
+    return { hints };
   }
 
   /** a name or an address. names go to the dns server first */

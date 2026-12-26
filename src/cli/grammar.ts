@@ -22,7 +22,7 @@ const LABEL: Record<string, string> = {
   word: "WORD",
   rest: "TEXT",
   iface: "g0/1",
-  ports: "f0/1",
+  ports: "f0/1-4",
   vlans: "10,20,30-35",
   cidr: "A.B.C.D/24",
   target: "ADDRESS",
@@ -47,13 +47,21 @@ export function compile(pattern: string): Tok[][] {
 
 const IFACE = /^(gigabitethernet|fastethernet|ethernet|[a-z]+?)\s*(\d+\/\d+)(\.\d+)?$/i;
 
+const kindOf = (word: string) =>
+  "gigabitethernet".startsWith(word) ? "g" : "fastethernet".startsWith(word) ? "f" : null;
+
 /** GigabitEthernet0/1, gi0/1 and g0/1 are all the same thing */
 export function ifaceName(s: string): string | null {
   const m = IFACE.exec(s);
-  if (!m) return null;
-  const word = m[1].toLowerCase();
-  const kind = "gigabitethernet".startsWith(word) ? "g" : "fastethernet".startsWith(word) ? "f" : null;
-  return kind && `${kind}${m[2]}${m[3] ?? ""}`;
+  const kind = m && kindOf(m[1].toLowerCase());
+  return m && kind && `${kind}${m[2]}${m[3] ?? ""}`;
+}
+
+/** same for one that isnt finished yet, so "gi0/" + ? works */
+function ifaceStart(s: string): string {
+  const m = /^([a-z]+)(\d.*)?$/i.exec(s);
+  const kind = m && kindOf(m[1].toLowerCase());
+  return m && kind ? kind + (m[2] ?? "") : s;
 }
 
 function list(s: string, max: number): number[] | null {
@@ -167,7 +175,10 @@ export function parse<S>(all: Command<S>[], line: string): Parsed<S> {
   };
 }
 
-function nextWords<S>(alive: Alive<S>[], i: number, hints: Record<string, string> = {}): Option[] {
+/** what the shell knows that the grammar doesnt */
+export type Known = { hints?: Record<string, string>; ports?: string[] };
+
+function nextWords<S>(alive: Alive<S>[], i: number, { hints = {}, ports }: Known = {}): Option[] {
   const out = new Map<string, string>();
   for (const a of alive) {
     if (a.rest) continue;
@@ -177,7 +188,7 @@ function nextWords<S>(alive: Alive<S>[], i: number, hints: Record<string, string
       continue;
     }
     const last = a.c.toks.length === i + 1;
-    const names = "type" in t ? [label(t.type)] : literals(t);
+    const names = !("type" in t) ? literals(t) : t.type === "iface" && ports ? ports : [label(t.type)];
     for (const n of names) {
       const help = last ? a.c.help : (hints[n] ?? "");
       if (!out.get(n)) out.set(n, help);
@@ -187,21 +198,27 @@ function nextWords<S>(alive: Alive<S>[], i: number, hints: Record<string, string
 }
 
 /** what could come next? (the ? key) */
-export function options<S>(all: Command<S>[], line: string, hints: Record<string, string> = {}): Option[] {
+export function options<S>(all: Command<S>[], line: string, known: Known = {}): Option[] {
   const ws = words(line);
   const typing = /\S$/.test(line) ? ws.pop() : undefined;
   const { alive, bad } = walk(all, ws, line);
   if (bad) return [];
-  const next = nextWords(alive, ws.length, hints);
+  const next = nextWords(alive, ws.length, known);
   if (!typing) return next;
   const w = typing.w.toLowerCase();
-  return next.filter((o) => o.word.startsWith(w) || (/[A-Z<]/.test(o.word[0]) && o.word !== "<enter>"));
+  const port = ifaceStart(w);
+  return next.filter(
+    (o) =>
+      o.word.startsWith(w) ||
+      (known.ports?.includes(o.word) && o.word.startsWith(port)) ||
+      (/[A-Z<]/.test(o.word[0]) && o.word !== "<enter>"),
+  );
 }
 
 /** the tab key. gives back the longer line, or null if it cant decide */
-export function complete<S>(all: Command<S>[], line: string): string | null {
+export function complete<S>(all: Command<S>[], line: string, known: Known = {}): string | null {
   if (!/\S$/.test(line)) return null;
-  const hits = options(all, line).filter((o) => /^[a-z]/.test(o.word));
+  const hits = options(all, line, known).filter((o) => /^[a-z]/.test(o.word));
   if (!hits.length) return null;
   let common = hits[0].word;
   for (const h of hits) while (!h.word.startsWith(common)) common = common.slice(0, -1);

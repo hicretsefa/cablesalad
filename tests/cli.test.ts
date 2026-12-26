@@ -130,24 +130,29 @@ describe("tab and ?", () => {
   it("? lists what can come next", () => {
     const { sh, run } = open("router");
     run("en\nconf t\nint g0/0");
-    expect(
+    const words = (line: string) =>
       sh
-        .help("ip ")
+        .help(line)
         .split("\n")
-        .map((l) => l.trim().split(" ")[0]),
-    ).toEqual(
-      ["access-group", "address", "helper-address", "nat"].concat(
-        sh
-          .help("ip ")
-          .split("\n")
-          .map((l) => l.trim().split(" ")[0])
-          .slice(4),
-      ),
-    );
+        .map((l) => l.trim().split(" ")[0]);
+    expect(words("ip ").slice(0, 4)).toEqual(["access-group", "address", "helper-address", "nat"]);
     expect(sh.help("ip address ")).toContain("A.B.C.D");
     expect(sh.help("ip address 10.0.0.1 255.255.255.0 ")).toContain("<enter>");
     expect(sh.help("ip nat i")).toContain("inside");
     expect(sh.help("banana ")).toBe("nothing fits here");
+  });
+
+  it("knows the ports it really has", () => {
+    const { sh, run } = open("switch");
+    run("en\nconf t");
+    expect(sh.help("int f0/").match(/f0\/\d/g)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `f0/${n}`));
+    expect(sh.help("int fa0/7")).toContain("f0/7");
+    expect(sh.complete("int f")).toBe("int f0/");
+    expect(sh.complete("int f0/")).toBe(null);
+    expect(sh.help("int g0/")).toBe("nothing fits here"); // thats a router port
+    const r = open("router");
+    r.run("en\nconf t\nint g0/1.20\nexit");
+    expect(r.sh.help("int gi0/1")).toContain("g0/1.20");
   });
 
   it("typo distance counts swapped letters as one", () => {
