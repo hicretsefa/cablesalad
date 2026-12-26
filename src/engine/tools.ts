@@ -155,7 +155,7 @@ const ENDINGS: Record<Ending, string> = {
   refused: "connection refused, there's no website on that machine",
   reset: "the connection was reset",
   timeout: "connection timed out",
-  unreachable: "can't get there",
+  unreachable: "can't get there, somebody on the way sent it back",
 };
 
 export function openPage(node: Host, url: string, done: (p: Page) => void): Cancel {

@@ -1,11 +1,12 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { LIMIT, make } from "../engine/file.ts";
 import { type Kind, World } from "../engine/world.ts";
-import { cam, middle, toMat } from "./camera.ts";
+import { cam, middle, print, toMat } from "./camera.ts";
 import { Gear } from "./Gear.tsx";
 import { boxOf, type P, SIZE } from "./geometry.ts";
 import { addDevice, say, set, sim, useLab } from "./lab.ts";
 import { TossButton } from "./Receipt.tsx";
+import { ropes } from "./ropes.ts";
 
 const PARTS: { kind: Kind; name: string; label: string }[] = [
   { kind: "pc", name: "Computer", label: "PC" },
@@ -23,19 +24,27 @@ const samples = PARTS.map((p, i) => {
   return d;
 });
 
+const TAPE = { w: 150, h: 44 };
+
 /** a spot where nothing is yet, as close to the middle as possible */
-function spot(kind: Kind): P {
+function spot(kind: Carry["kind"]): P {
   const m = middle();
-  const all = [...sim.world.devices.values()].map((d) => ({ kind: d.kind, ...(sim.at.get(d.id) ?? { x: 0, y: 0 }) }));
+  const { w, h } = kind === "tape" ? TAPE : SIZE[kind];
+  const taken = [...sim.world.devices.values()].flatMap(
+    (d) => boxOf([{ kind: d.kind, ...(sim.at.get(d.id) ?? m) }]) ?? [],
+  );
+  for (const s of useLab.getState().stickers) taken.push({ x0: s.x, y0: s.y, x1: s.x + TAPE.w, y1: s.y + TAPE.h });
+  if (print.box) taken.push(print.box);
+  // tape goes under the cables, then you cant read it
+  const wires = kind === "tape" ? [...ropes.values()].flatMap((r) => r.rail.pts) : [];
   for (let r = 0; r < 900; r += 60) {
     for (let a = 0; a < 12; a++) {
       const p = { x: m.x + Math.cos((a * Math.PI) / 6) * r, y: m.y + Math.sin((a * Math.PI) / 6) * r };
-      const b = boxOf([{ kind, ...p }]);
-      const hit = all.some((d) => {
-        const c = boxOf([d]);
-        return b && c && b.x0 - 24 < c.x1 && b.x1 + 24 > c.x0 && b.y0 - 24 < c.y1 && b.y1 + 24 > c.y0;
-      });
-      if (!hit) return p;
+      const near = (x0: number, y0: number, x1: number, y1: number, gap: number) =>
+        p.x - w / 2 - gap < x1 && p.x + w / 2 + gap > x0 && p.y - h / 2 - gap < y1 && p.y + h / 2 + gap > y0;
+      if (taken.some((b) => near(b.x0, b.y0, b.x1, b.y1, 24))) continue;
+      if (wires.some((q) => near(q.x, q.y, q.x, q.y, 14))) continue;
+      return p;
     }
   }
   return m;
@@ -105,7 +114,7 @@ export function Tray() {
     // a normal click or enter puts it somewhere in the middle
     onClick: () => {
       if (dropped.current) return;
-      put(kind, kind === "tape" ? middle() : spot(kind));
+      put(kind, spot(kind));
     },
   });
 

@@ -17,6 +17,9 @@ const COLORS: Record<string, { base: string; edge: string; ink: string }> = {
   grey: { base: "#454c50", edge: "#2d3336", ink: "#dfe5e6" },
 };
 
+/** where the headline is */
+export const TITLE = { x0: 520, y0: 496, x1: 930, y1: 614 };
+
 export const matColor = (name: string) => COLORS[name] ?? COLORS.green;
 
 export const MatPrint = memo(function MatPrint({ mat, intro }: { mat: string; intro: boolean }) {
@@ -97,13 +100,13 @@ export const MatPrint = memo(function MatPrint({ mat, intro }: { mat: string; in
       </g>
       {intro && (
         <g fill={ink}>
-          <text className="mattitle" x={520} y={532}>
+          <text className="mattitle" x={TITLE.x0} y={532}>
             a network lab
           </text>
-          <text className="mattitle" x={520} y={576}>
+          <text className="mattitle" x={TITLE.x0} y={576}>
             in a browser tab
           </text>
-          <text className="matlead" x={522} y={609}>
+          <text className="matlead" x={TITLE.x0 + 2} y={609}>
             Drag from port to port, click a computer, type ping.
           </text>
         </g>

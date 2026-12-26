@@ -61,7 +61,7 @@ type State = {
 };
 
 /** on a phone the mat is small enough already, so nothing covers it until you ask */
-export const small = () => innerWidth <= 760;
+export const small = () => innerWidth <= 760 || innerHeight <= 500;
 
 const saved = drawer.get<{ fixed: string[]; paper: boolean }>("me") ?? { fixed: [], paper: !small() };
 

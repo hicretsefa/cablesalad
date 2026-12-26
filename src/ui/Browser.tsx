@@ -77,7 +77,7 @@ export function Browser({ dev }: { dev: Host }) {
         {page && !page.ok && (
           <div className="dead">
             <h2>This page didn't make it</h2>
-            <p>{page.error}.</p>
+            <p>{page.error[0].toUpperCase() + page.error.slice(1)}.</p>
             <button type="button" onClick={() => go(state.url)}>
               Try again
             </button>

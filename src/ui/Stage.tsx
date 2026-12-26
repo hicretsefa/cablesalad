@@ -5,7 +5,7 @@ import { MATS } from "../engine/file.ts";
 import type { Device, Link, Port } from "../engine/world.ts";
 import { Air, inAir } from "./Air.tsx";
 import { Cables } from "./Cables.tsx";
-import { cam, fitAll, glide, pan, toMat, toScreen, zoomAt } from "./camera.ts";
+import { cam, fitAll, glide, pan, print, toMat, toScreen, zoomAt } from "./camera.ts";
 import { blinked, onFrame } from "./clock.ts";
 import { CABLE } from "./colors.ts";
 import { Gear } from "./Gear.tsx";
@@ -30,7 +30,7 @@ import {
   unplug,
   useLab,
 } from "./lab.ts";
-import { MatPrint } from "./MatPrint.tsx";
+import { MatPrint, TITLE } from "./MatPrint.tsx";
 import { Notes } from "./Notes.tsx";
 import { ropes } from "./ropes.ts";
 import { Stickers } from "./Stickers.tsx";
@@ -142,6 +142,10 @@ export function Stage({ intro }: { intro: boolean }) {
   const pointers = useRef(new Map<number, P>());
   const grab = useRef<Grab | null>(null);
   const devs = useRef(new Map<string, HTMLElement>());
+
+  useLayoutEffect(() => {
+    print.box = intro ? TITLE : null;
+  }, [intro]);
 
   useLayoutEffect(() => {
     fitAll(true);

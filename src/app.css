@@ -296,6 +296,7 @@ ol {
 
 .tape {
   position: absolute;
+  width: max-content;
   max-width: 270px;
   background: #efe3b4;
   box-shadow: 3px 5px 0 rgb(6 20 15 / 0.22);
@@ -1581,6 +1582,11 @@ select {
   font-family: "Times New Roman", Times, serif;
   font-size: 16px;
 }
+.html h2,
+.dead h2 {
+  padding: 0;
+  border: 0;
+}
 .html h2 {
   margin: 8px 0 20px;
   font-size: 32px;
@@ -1591,7 +1597,7 @@ select {
   margin-top: 8px;
 }
 .dead h2 {
-  margin-bottom: 6px;
+  margin: 10px 0 6px;
   font-size: 19px;
   font-weight: 750;
 }
@@ -1921,9 +1927,94 @@ select {
   .labname {
     width: 130px;
   }
-  .recorder .check span,
   .recorder .wide span {
     display: none;
+  }
+}
+/* tablets held upright have lots of room at the bottom */
+@media (max-width: 1080px) and (min-width: 761px) and (min-height: 900px) {
+  .recorder {
+    right: var(--gap);
+  }
+  .side {
+    bottom: calc(clamp(130px, 23vh, 232px) + 80px);
+  }
+}
+
+/* ---- phones lying down ---- */
+
+@media (max-height: 500px) and (min-width: 761px) {
+  :root {
+    --side: min(330px, 42vw);
+    --gap: max(8px, env(safe-area-inset-left));
+    --tray: 58px;
+  }
+  .top {
+    gap: 6px;
+    padding-top: 7px;
+  }
+  .top h1 {
+    padding: 3px 8px 2px 4px;
+  }
+  .logo {
+    width: 122px;
+  }
+  .labname,
+  .zoom,
+  .redo,
+  .keys .keycap span,
+  .top a.keycap {
+    display: none;
+  }
+  .sheetmenu {
+    max-height: 78vh;
+  }
+  .tray {
+    top: 54px;
+    padding: 5px;
+  }
+  .part {
+    padding: 0;
+    font-size: 0;
+  }
+  .cutout {
+    height: 34px;
+    margin-bottom: 4px;
+  }
+  .cutout > span {
+    transform: scale(0.58);
+  }
+  .tapepart {
+    font-size: 17px;
+  }
+  .toss {
+    margin: 0;
+    padding: 4px 0;
+    font-size: 11px;
+  }
+  .toss svg {
+    width: 17px;
+    height: 17px;
+  }
+  .recorder {
+    bottom: 6px;
+  }
+  .recorder:has(.sheet) {
+    right: var(--gap);
+    z-index: 19;
+  }
+  .recorder .check {
+    display: none;
+  }
+  .sheet {
+    height: 150px;
+  }
+  .side {
+    top: 52px;
+    bottom: 6px;
+  }
+  .foldup {
+    display: block;
   }
 }
 
@@ -2090,7 +2181,7 @@ select {
   .ports select,
   .ports input {
     height: 34px;
-    font-size: 14px;
+    padding: 0 7px;
   }
   .notes {
     display: grid;

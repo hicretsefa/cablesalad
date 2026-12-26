@@ -184,7 +184,7 @@ function Current() {
             Fixed
           </div>
           <p>
-            In {clock(took)}, {help(hints)}. {ticket.learned}
+            Took you {clock(took)}, {help(hints)}. {ticket.learned}
           </p>
           {dare ? (
             <Friend job={job} />

@@ -58,18 +58,21 @@ export function middle(): P {
   return toMat({ x: (f.left + f.right) / 2, y: (f.top + f.bottom) / 2 });
 }
 
+/** something printed on the mat that should be visible too */
+export const print: { box: Box | null } = { box: null };
+
 /** show everything. now = dont glide there */
-export function fitAll(now = false, more?: Box) {
+export function fitAll(now = false) {
   const things = [...sim.world.devices.values()].map((d) => ({
     kind: d.kind,
     ...(sim.at.get(d.id) ?? { x: 0, y: 0 }),
   }));
   const b = boxOf(things) ?? { x0: 700, y0: 500, x1: 1700, y1: 1100 };
-  if (more) {
-    b.x0 = Math.min(b.x0, more.x0);
-    b.y0 = Math.min(b.y0, more.y0);
-    b.x1 = Math.max(b.x1, more.x1);
-    b.y1 = Math.max(b.y1, more.y1);
+  if (print.box) {
+    b.x0 = Math.min(b.x0, print.box.x0);
+    b.y0 = Math.min(b.y0, print.box.y0);
+    b.x1 = Math.max(b.x1, print.box.x1);
+    b.y1 = Math.max(b.y1, print.box.y1);
   }
   const f = free();
   const pad = Math.min(56, (f.right - f.left) * 0.06);
