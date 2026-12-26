@@ -45,7 +45,7 @@ It's plain TypeScript. React draws the cards and the paper, the envelopes are on
 
 - half a command inside an interface could run a different command from global mode. `sh` is a very dangerous word
 - dragging a computer out of the tray gave you two computers, because browsers send a click after you let go
-- the linter was sure I had 7 focused tests. They were all a function called `fit`
+- the linter kept telling me I left focused tests in the code. It was a function called `fit`
 
 ## Run it
 
