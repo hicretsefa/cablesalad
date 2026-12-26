@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { TICKETS } from "../tickets/tickets.ts";
 import { Down, Servers, Tick } from "./icons.tsx";
 import {
   backToMine,
   hint,
+  type Job,
   nextTicket,
   restart,
   say,
@@ -13,6 +15,7 @@ import {
   tryGoal,
   useLab,
 } from "./lab.ts";
+import { give, shareLink } from "./share.ts";
 
 /** looks like a barcode, scans like nothing */
 function Barcode({ text }: { text: string }) {
@@ -128,17 +131,45 @@ function Goals() {
   );
 }
 
+const clock = (ms: number) => {
+  const s = Math.round(ms / 1000);
+  return s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} min ${s % 60} s`;
+};
+const help = (n: number) => (n === 0 ? "no hints" : n === 1 ? "1 hint" : `${n} hints`);
+
+function Friend({ job }: { job: Job }) {
+  const [busy, setBusy] = useState(false);
+  const { dare, solved, took = 0, hints } = job;
+  if (!dare) return null;
+  const go = async () => {
+    setBusy(true);
+    const { url } = await shareLink(dare.lab, dare.seed);
+    setBusy(false);
+    const text = solved
+      ? `I fixed this broken network in ${clock(took)}, ${help(hints)}. Your turn:`
+      : "This network is broken and I can't find out why. Can you?";
+    const how = await give(url, text);
+    if (how === "copied") say("Copied. Paste it to somebody who knows networks.");
+    else if (!how) say(url);
+  };
+  return (
+    <button type="button" className={solved ? "main" : ""} onClick={go} disabled={busy}>
+      {solved ? "Dare a friend" : "Ask a friend"}
+    </button>
+  );
+}
+
 function Current() {
   const job = useLab((s) => s.job);
   if (!job) return null;
-  const { ticket, solved, hints, broke } = job;
+  const { ticket, solved, hints, broke, dare, took = 0 } = job;
   const i = TICKETS.findIndex((t) => t.id === ticket.id);
   const next = nextTicket();
   return (
     <>
       <dl>
         <dt>Ticket</dt>
-        <dd>{i < 0 ? "00000" : no(i)}</dd>
+        <dd>{dare ? String(dare.seed).padStart(5, "0") : no(i)}</dd>
         <dt>From</dt>
         <dd>{ticket.from}</dd>
       </dl>
@@ -152,11 +183,11 @@ function Current() {
           <div className="stamp" role="status">
             Fixed
           </div>
-          <p>{ticket.learned}</p>
-          {ticket.id === "tossed" ? (
-            <button type="button" className="main" onClick={backToMine}>
-              Back to my lab
-            </button>
+          <p>
+            In {clock(took)}, {help(hints)}. {ticket.learned}
+          </p>
+          {dare ? (
+            <Friend job={job} />
           ) : next ? (
             <button type="button" className="main" onClick={() => takeTicket(next)}>
               Next ticket
@@ -194,6 +225,7 @@ function Current() {
             <button type="button" onClick={restart}>
               Start over
             </button>
+            <Friend job={job} />
           </div>
         </>
       )}
@@ -225,7 +257,12 @@ function Stub() {
 
 export function TossButton() {
   return (
-    <button type="button" className="toss" onClick={tossIt} title="Breaks one random thing in your lab. Find it.">
+    <button
+      type="button"
+      className="toss"
+      onClick={() => tossIt()}
+      title="Breaks one random thing in your lab. Find it."
+    >
       <Servers />
       Toss it
     </button>

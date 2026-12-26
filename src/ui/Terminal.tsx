@@ -200,7 +200,7 @@ function Screen({ c, kind }: { c: Console; kind: Kind }) {
         <div className="cheats">
           {CHEATS[kind].map(([title, lines]) => (
             <section key={title}>
-              <h3>{title}</h3>
+              <h2>{title}</h2>
               {lines.map((l) => (
                 <button
                   key={l}

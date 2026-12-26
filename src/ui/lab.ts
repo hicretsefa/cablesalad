@@ -12,6 +12,7 @@ import { type Tossed, toss as tossLab } from "../tickets/toss.ts";
 import { Console } from "./console.ts";
 import { drawer } from "./drawer.ts";
 import { type P, SIZE } from "./geometry.ts";
+import type { Found } from "./share.ts";
 import { play } from "./sound.ts";
 
 // the world changes 1000 times per second and react shouldnt care about most of it.
@@ -20,7 +21,19 @@ import { play } from "./sound.ts";
 
 export type Picked = { is: "dev"; id: string } | { is: "cable"; id: number } | null;
 export type Tab = "setup" | "terminal" | "tables" | "browser";
-export type Job = { ticket: Ticket; results: Result[]; solved: boolean; hints: number; broke?: string };
+/** the lab before it got tossed, and the dice. enough to break it the same way again */
+export type Dare = { lab: Lab; seed: number };
+export type Job = {
+  ticket: Ticket;
+  results: Result[];
+  solved: boolean;
+  hints: number;
+  began: number;
+  /** ms until it was fixed */
+  took?: number;
+  dare?: Dare;
+  broke?: string;
+};
 
 type State = {
   rev: number;
@@ -305,7 +318,8 @@ function look() {
     // and now for real, on the mat
     setTimeout(() => get().job?.ticket === ticket && tryGoal(ticket.goals.findIndex((g) => g.cmd)), 700);
   }
-  set({ job: { ...job, results, solved: solved || job.solved } });
+  const took = job.took ?? (solved ? Date.now() - job.began : undefined);
+  set({ job: { ...job, results, took, solved: solved || job.solved } });
 }
 
 export function remember() {
@@ -313,11 +327,9 @@ export function remember() {
   drawer.put("me", { fixed, paper });
 }
 
-export function takeTicket(ticket: Ticket) {
-  set({
-    job: { ticket, results: ticket.goals.map((g) => ({ text: g.text, ok: false })), solved: false, hints: 0 },
-    desk: true,
-  });
+export function takeTicket(ticket: Ticket, more?: Pick<Job, "dare" | "broke">) {
+  const results = ticket.goals.map((g) => ({ text: g.text, ok: false }));
+  set({ job: { ticket, results, solved: false, hints: 0, began: Date.now(), ...more }, desk: true });
   open(ticket.lab);
 }
 
@@ -377,40 +389,50 @@ export function openRecipe(lab: Lab) {
   keep();
 }
 
-export function tossIt() {
-  const lab = snapshot();
-  const t: Tossed = tossLab(lab, Math.floor(Math.random() * 1e6) + 1);
+export function tossIt(dare: Dare = { lab: snapshot(), seed: Math.floor(Math.random() * 1e6) + 1 }) {
+  const t: Tossed = tossLab(dare.lab, dare.seed);
   if ("error" in t) {
     say(t.error);
     return;
   }
-  if (!get().job) drawer.put("lab", lab);
+  if (!get().job) drawer.put("lab", dare.lab);
   play("toss");
-  set({
-    job: {
-      ticket: t.ticket,
-      broke: t.broke,
-      results: t.ticket.goals.map((g) => ({ text: g.text, ok: false })),
-      solved: false,
-      hints: 0,
-    },
-    desk: true,
-  });
-  open(t.ticket.lab);
+  takeTicket(t.ticket, { dare, broke: t.broke });
 }
 
 export function restart() {
   const { job } = get();
-  if (job) takeTicket(job.ticket);
+  if (job) takeTicket(job.ticket, { dare: job.dare, broke: job.broke });
 }
 
 export function clearMat() {
   openRecipe({ ...EMPTY, mat: get().mat });
 }
 
-/** first thing on screen: a shared lab, whatever you left here last time, or the example */
-export function begin(shared: Lab | null) {
-  open(shared ?? mine() ?? WELCOME);
-  if (shared) keep();
-  return shared === null && mine() === null;
+/** opens what came with a link. false if there was nothing in it */
+export function receive(found: Found): boolean {
+  if (found === "gone") say("I couldn't open that link. The lab is gone or the link got cut off.");
+  if (!found || found === "gone") return false;
+  if ("ticket" in found) {
+    const t = TICKETS.find((x) => x.id === found.ticket);
+    if (t) takeTicket(t);
+    return t !== undefined;
+  }
+  set({ job: null });
+  open(found.lab);
+  keep();
+  if (found.seed) {
+    tossIt({ lab: found.lab, seed: found.seed });
+    say("Somebody broke this lab and thinks you can't fix it.");
+  }
+  return true;
+}
+
+/** first thing on screen: something from a link, whatever you left here last time, or the example.
+ *  true = never been here before */
+export function begin(found: Found): boolean {
+  if (receive(found)) return false;
+  const old = mine();
+  open(old ?? WELCOME);
+  return !old && found === null;
 }

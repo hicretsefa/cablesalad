@@ -29,7 +29,7 @@ function display(last: Seen | undefined, paused: boolean): string {
   const { storm, now } = sim.world;
   if (storm) return "BROADCAST STORM! The cables are full";
   const n = now - last.at < 5 ? copies() : 0;
-  if (n > LOOP) return `LOOP! That's copy number ${n >= 599 ? "a lot" : n} of the same frame`;
+  if (n > LOOP) return `LOOP! ${n >= 599 ? "600+" : n} copies of the same frame so far`;
   return `${last.from.dev.name} > ${last.to.dev.name}  ${caption(last.frame).says}`;
 }
 
@@ -112,7 +112,7 @@ export function Paper() {
         <button
           type="button"
           className="keycap speed"
-          aria-label={`Speed ${speed}, change it`}
+          aria-label={`${speed === 0.5 ? "½" : speed}x speed, change it`}
           title="Speed"
           onClick={() => set({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] })}
         >
@@ -180,8 +180,9 @@ function Rows({ shots, frame }: { shots: Seen[]; frame: number | null }) {
 
   useEffect(() => {
     void n;
-    if (stick.current && box.current) box.current.scrollTop = box.current.scrollHeight;
-  }, [n]);
+    // while you read one packet the list stays where it is
+    if (stick.current && frame === null && box.current) box.current.scrollTop = box.current.scrollHeight;
+  }, [n, frame]);
 
   if (!shots.length) {
     return <p className="nothing">Nothing yet. Ping something, or open a page on one of the computers.</p>;
@@ -197,7 +198,7 @@ function Rows({ shots, frame }: { shots: Seen[]; frame: number | null }) {
       aria-label="Packets"
       onScroll={(e) => {
         const el = e.currentTarget;
-        stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 30;
+        if (frame === null) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 30;
       }}
     >
       <table>

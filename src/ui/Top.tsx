@@ -1,12 +1,12 @@
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MATS } from "../engine/file.ts";
 import { RECIPES } from "../tickets/recipes.ts";
-import { cam, fitAll, zoomAt } from "./camera.ts";
+import { fitAll, zoomAt } from "./camera.ts";
 import { Down, Fit, GitHub, Link, Loud, Minus, Plus, Quiet, Redo, Undo } from "./icons.tsx";
 import { Logo } from "./Logo.tsx";
 import { commit, openRecipe, redo, say, set, snapshot, undo, useLab } from "./lab.ts";
 import { matColor } from "./MatPrint.tsx";
-import { shareLink } from "./share.ts";
+import { give, shareLink, ticketLink } from "./share.ts";
 import { sound } from "./sound.ts";
 
 /** a menu that closes when you click somewhere else, like menus should */
@@ -52,23 +52,26 @@ function Menu({
 function Share() {
   const [busy, setBusy] = useState(false);
   const go = async () => {
+    const { job } = useLab.getState();
     setBusy(true);
-    const { url, short } = await shareLink(snapshot());
+    const { url, short } = job?.dare
+      ? await shareLink(job.dare.lab, job.dare.seed)
+      : job
+        ? { url: ticketLink(job.ticket.id), short: true }
+        : await shareLink(snapshot());
     setBusy(false);
     history.replaceState(null, "", url);
-    try {
-      await navigator.clipboard.writeText(url);
+    const how = await give(url);
+    if (how === "copied") {
       say(
         short
           ? `Copied ${url.replace(/^https?:\/\//, "")}`
           : "Copied. It's a long one, the whole lab is inside the link.",
       );
-    } catch {
-      say("The link is in your address bar now, copy it from there.");
-    }
+    } else if (!how) say("The link is in your address bar now, copy it from there.");
   };
   return (
-    <button type="button" className="keycap wide" onClick={go} disabled={busy}>
+    <button type="button" className="keycap wide" aria-label="Share" onClick={go} disabled={busy}>
       <Link />
       <span>{busy ? "One sec" : "Share"}</span>
     </button>
@@ -225,7 +228,6 @@ export function Top() {
         </a>
         <Share />
       </div>
-      <span hidden>{cam.z}</span>
     </header>
   );
 }

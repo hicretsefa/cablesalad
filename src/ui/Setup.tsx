@@ -224,7 +224,7 @@ function Services({ dev, run }: { dev: Host; run: Run }) {
   const p = pool ? [pool.from ?? 0, pool.to ?? 0, maskOf(pool.bits), pool.router, pool.dns].map(showIp) : guessPool;
   return (
     <>
-      <h3>Website</h3>
+      <h2>Website</h2>
       <Toggle
         on={dev.page !== null}
         label={dev.page === null ? "Off" : `Running, opened ${dev.hits} time${dev.hits === 1 ? "" : "s"}`}
@@ -243,7 +243,7 @@ function Services({ dev, run }: { dev: Host; run: Run }) {
           <button type="submit">Save</button>
         </form>
       )}
-      <h3>Names (DNS)</h3>
+      <h2>Names (DNS)</h2>
       <Toggle
         on={dev.dnsOn}
         label={dev.dnsOn ? "Answering" : "Off"}
@@ -284,7 +284,7 @@ function Services({ dev, run }: { dev: Host; run: Run }) {
           </form>
         </>
       )}
-      <h3>Handing out addresses (DHCP)</h3>
+      <h2>Handing out addresses (DHCP)</h2>
       <Toggle
         on={pool !== null}
         label={pool ? `On, ${dev.dhcpd.leases.size} given away` : "Off"}
@@ -387,7 +387,7 @@ function SwitchSetup({ dev }: { dev: Switch }) {
         </tbody>
       </table>
       {errors}
-      <h3>VLANs</h3>
+      <h2>VLANs</h2>
       <ul className="vlans">
         {vlans.map(([id, name]) => (
           <li key={id}>
@@ -418,7 +418,7 @@ function SwitchSetup({ dev }: { dev: Switch }) {
         <Field label="Name" name="name" hint="kitchen" mono={false} />
         <button type="submit">Add</button>
       </form>
-      <h3>Spanning tree</h3>
+      <h2>Spanning tree</h2>
       <Toggle
         on={dev.stpOn}
         label={dev.stpOn ? "On, loops are fine" : "Off, don't plug in a loop"}
@@ -509,7 +509,7 @@ function RouterSetup({ dev }: { dev: Router }) {
       {dev.phys.some((i) => i.port.link && i.shut) && (
         <p className="quiet">Router ports are off until you turn them on. Everyone forgets this once.</p>
       )}
-      <h3>Routes by hand</h3>
+      <h2>Routes by hand</h2>
       {dev.statics.length > 0 && (
         <ul className="records">
           {dev.statics.map((r) => (
@@ -544,7 +544,7 @@ function RouterSetup({ dev }: { dev: Router }) {
         <Field label="Next router" name="via" hint="10.0.12.2" />
         <button type="submit">Add</button>
       </form>
-      <h3>RIP</h3>
+      <h2>RIP</h2>
       <Toggle on={dev.rip.on} label={dev.rip.on ? "On, tells other routers what it knows" : "Off"} set={toggleRip} />
       <p className="quiet">
         VLAN subinterfaces, NAT, access lists and DHCP pools live in the terminal.{" "}

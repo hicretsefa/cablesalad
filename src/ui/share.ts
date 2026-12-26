@@ -72,16 +72,45 @@ async function rpc<T>(name: string, args: object): Promise<T | null> {
   }
 }
 
-export async function shareLink(lab: Lab): Promise<{ url: string; short: boolean }> {
+const ID = /^[a-z0-9]{6,10}$/;
+
+/** with a seed its a dare: whoever opens it gets the same lab, broken the same way */
+export async function shareLink(lab: Lab, seed?: number): Promise<{ url: string; short: boolean }> {
   const id = await rpc<string>("cablesalad_save", { lab });
-  if (typeof id === "string" && /^[a-z0-9]{6,10}$/.test(id)) return { url: `${location.origin}/#${id}`, short: true };
-  return { url: `${location.origin}/#lab=${await pack(lab)}`, short: false };
+  const short = typeof id === "string" && ID.test(id);
+  const what = short ? id : `lab=${await pack(lab)}`;
+  return { url: `${location.origin}/#${what}${seed ? `~${seed}` : ""}`, short };
 }
 
-/** null = no lab in this link, "gone" = there was one but i cant open it */
-export async function fromLink(hash: string): Promise<Lab | "gone" | null> {
-  const h = hash.replace(/^#/, "");
-  if (h.startsWith("lab=")) return (await unpack(h.slice(4))) ?? "gone";
-  if (!/^[a-z0-9]{6,10}$/.test(h)) return null;
-  return read(await rpc("cablesalad_open", { id: h })) ?? "gone";
+export const ticketLink = (id: string) => `${location.origin}/#ticket=${id}`;
+
+/** null = nothing in this link, "gone" = there was something but i cant open it */
+export type Found = { lab: Lab; seed?: number } | { ticket: string } | "gone" | null;
+
+export async function fromLink(hash: string): Promise<Found> {
+  const [what, tail] = hash.replace(/^#/, "").replace(/%7e/i, "~").split("~");
+  if (what.startsWith("ticket=")) return { ticket: what.slice(7) };
+  const long = what.startsWith("lab=");
+  if (!long && !ID.test(what)) return null;
+  const lab = long ? await unpack(what.slice(4)) : read(await rpc("cablesalad_open", { id: what }));
+  if (!lab) return "gone";
+  return /^[1-9]\d{0,6}$/.test(tail ?? "") ? { lab, seed: Number(tail) } : { lab };
+}
+
+/** phones have a proper share sheet, computers get it on the clipboard. false = nothing worked */
+export async function give(url: string, text = ""): Promise<"sent" | "copied" | false> {
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share({ url, text: text || undefined });
+      return "sent";
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") return "sent";
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text ? `${text} ${url}` : url);
+    return "copied";
+  } catch {
+    return false;
+  }
 }

@@ -48,8 +48,6 @@ button:disabled {
 }
 h1,
 h2,
-h3,
-h4,
 p,
 ul,
 ol,
@@ -129,9 +127,9 @@ ol {
   font-stretch: 110%;
 }
 .mattitle {
-  font: 850 66px var(--sans);
+  font: 850 44px var(--sans);
   font-stretch: 125%;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
 }
 .matlead {
   font: 550 17px var(--sans);
@@ -167,7 +165,16 @@ ol {
 .dev.picked::after {
   border-color: #fff;
 }
-.dev:focus-visible::after {
+.dev > button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: inherit;
+  outline: none;
+}
+.dev:has(> button:focus-visible)::after {
   border-color: var(--orange);
   border-style: solid;
 }
@@ -355,11 +362,11 @@ ol {
   user-select: text;
   animation: slap 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
-.notein h3 {
+.notein h2 {
   font: 700 16px / 1.2 var(--pen);
   margin-right: 18px;
 }
-.notein h3 span {
+.notein h2 span {
   font-weight: 450;
   font-size: 13px;
 }
@@ -946,7 +953,7 @@ ol {
 }
 .goals li {
   display: grid;
-  grid-template-columns: 24px 1fr auto;
+  grid-template-columns: 27px 1fr auto;
   margin-bottom: 7px;
   line-height: 1.4;
 }
@@ -1142,7 +1149,7 @@ ol {
   padding: 0;
   display: flex;
 }
-.cardbody h3 {
+.cardbody h2 {
   margin: 18px 0 7px;
   padding-top: 14px;
   border-top: 1.5px dashed var(--line);
@@ -1383,7 +1390,7 @@ select {
 .memo + .memo {
   margin-top: 6px;
 }
-.memo:first-child h3 {
+.memo:first-child h2 {
   margin-top: 0;
   padding-top: 0;
   border: 0;
@@ -1507,7 +1514,7 @@ select {
   background: #ffe26a;
   color: #2b2a1c;
 }
-.cheats h3 {
+.cheats h2 {
   margin: 8px 0 2px;
   padding: 0;
   border: 0;
@@ -1574,7 +1581,7 @@ select {
   font-family: "Times New Roman", Times, serif;
   font-size: 16px;
 }
-.html h4 {
+.html h2 {
   margin: 8px 0 20px;
   font-size: 32px;
   line-height: 1.1;
@@ -1583,7 +1590,7 @@ select {
 .blank li {
   margin-top: 8px;
 }
-.dead h4 {
+.dead h2 {
   margin-bottom: 6px;
   font-size: 19px;
   font-weight: 750;

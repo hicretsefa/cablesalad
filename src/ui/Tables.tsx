@@ -33,7 +33,7 @@ function Table({
 }) {
   return (
     <section className="memo">
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       <p className="quiet">{help}</p>
       {rows.length ? (
         <table>

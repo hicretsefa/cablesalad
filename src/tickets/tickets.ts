@@ -380,7 +380,7 @@ export const TICKETS: Ticket[] = [
       ["OFFICE SW3:f0/1", "GUEST SW3:f0/2 white", "SW3:f0/8 R3:g0/0 orange", "R3:g0/1 R1:g0/1 red", "R1:g0/0 ORDERS"],
       [
         { x: 1180, y: 380, text: "R3 g0/1 should be 10.0.13.2 with mask 255.255.255.252. R1 already talks RIP" },
-        { x: 460, y: 620, text: "gateways: 10.0.30.1 for the office, 10.0.40.1 for guests" },
+        { x: 400, y: 640, text: "gateways: 10.0.30.1 for the office, 10.0.40.1 for guests" },
       ],
     ),
     goals: [

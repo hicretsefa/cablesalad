@@ -97,13 +97,13 @@ export const MatPrint = memo(function MatPrint({ mat, intro }: { mat: string; in
       </g>
       {intro && (
         <g fill={ink}>
-          <text className="mattitle" x={536} y={556}>
-            cablesalad
+          <text className="mattitle" x={520} y={532}>
+            a network lab
           </text>
-          <text className="matlead" x={541} y={592}>
-            A network lab in a browser tab.
+          <text className="mattitle" x={520} y={576}>
+            in a browser tab
           </text>
-          <text className="matlead" x={541} y={616}>
+          <text className="matlead" x={522} y={609}>
             Drag from port to port, click a computer, type ping.
           </text>
         </g>

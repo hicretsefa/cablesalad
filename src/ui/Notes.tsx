@@ -69,10 +69,10 @@ export function Notes() {
             }}
           >
             <div className="notein" style={{ background: COLORS[n.id % 3], rotate: `${((n.id * 7) % 5) - 2}deg` }}>
-              <h3>
+              <h2>
                 {dev?.name}
                 {n.times > 1 && <span> {n.times} times now</span>}
-              </h3>
+              </h2>
               <p>{upper(n.why)}.</p>
               {n.tip && <p className="tip">{n.tip}</p>}
               {about && (

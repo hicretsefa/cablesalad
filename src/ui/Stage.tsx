@@ -349,18 +349,14 @@ export function Stage({ intro }: { intro: boolean }) {
       const a = at(d);
       sim.at.set(d.id, onMat(d.kind, { x: a.x + step[0], y: a.y + step[1] }));
       commit();
-    } else if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      e.stopPropagation();
-      pick(d);
-    } else if (e.key === "Delete" || e.key === "Backspace") removeDevice(d.id);
+    } else if (e.key === "Enter" || e.key === " ") e.stopPropagation();
+    else if (e.key === "Delete" || e.key === "Backspace") removeDevice(d.id);
   };
 
   const all = [...sim.world.devices.values()];
   return (
-    <div
+    <main
       ref={root}
-      role="group"
       aria-label="The mat"
       className={`stage${holding ? " holding" : ""}`}
       style={{ cursor: holding ? "crosshair" : cursor }}
@@ -386,16 +382,16 @@ export function Stage({ intro }: { intro: boolean }) {
             }}
             className={`dev${picked?.is === "dev" && picked.id === d.id ? " picked" : ""}`}
             style={{ width: SIZE[d.kind].w, height: SIZE[d.kind].h }}
-            role="button"
-            tabIndex={0}
-            aria-label={label(d)}
-            onKeyDown={(e) => key(e, d)}
-            onClick={(e) => {
-              if (e.detail === 0) pick(d); // screen readers click without a pointer
-            }}
             data-over={over?.startsWith(`${d.id}/`) ? over : undefined}
           >
             <Gear dev={d} rev={`${rev}/${isHost(d) || isSwitch(d) ? beat : 0}`} lines={screenLines(d)} />
+            <button
+              type="button"
+              aria-label={label(d)}
+              onKeyDown={(e) => key(e, d)}
+              // only the keyboard and screen readers click with detail 0, the mouse goes through the stage
+              onClick={(e) => e.detail === 0 && pick(d)}
+            />
           </div>
         ))}
         <Cables />
@@ -405,7 +401,7 @@ export function Stage({ intro }: { intro: boolean }) {
       <Notes />
       <CableTools />
       <TipBox />
-    </div>
+    </main>
   );
 }
 

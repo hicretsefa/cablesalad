@@ -57,6 +57,7 @@ export function Tray() {
   const [carry, setCarry] = useState<Carry | null>(null);
   const from = useRef<{ kind: Kind | "tape"; x: number; y: number } | null>(null);
   const tray = useRef<HTMLElement>(null);
+  const dropped = useRef(false);
 
   useEffect(() => {
     if (!carry) return;
@@ -88,6 +89,11 @@ export function Tray() {
       from.current = null;
       setCarry(null);
       if (!dragged) return;
+      // the browser still sends a click after this, and that one would put a second device
+      dropped.current = true;
+      setTimeout(() => {
+        dropped.current = false;
+      });
       const r = tray.current?.getBoundingClientRect();
       const back = r && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
       if (!back) put(kind, toMat({ x: e.clientX, y: e.clientY }));
@@ -98,7 +104,7 @@ export function Tray() {
     },
     // a normal click or enter puts it somewhere in the middle
     onClick: () => {
-      if (carry) return;
+      if (dropped.current) return;
       put(kind, kind === "tape" ? middle() : spot(kind));
     },
   });

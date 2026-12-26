@@ -67,7 +67,7 @@ export const isChatter = (f: Frame) =>
 export type Flavour = "arp" | "icmp" | "error" | "tcp" | "http" | "dns" | "dhcp" | "rip" | "stp";
 
 /** the 2 or 3 words that go on the little envelope, plus a longer version for the list */
-export function describe(f: Frame): { flavour: Flavour; tag: string; says: string } {
+export function caption(f: Frame): { flavour: Flavour; tag: string; says: string } {
   const b = f.body;
   if (b.is === "arp") {
     return b.op === 1

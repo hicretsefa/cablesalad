@@ -67,7 +67,7 @@ export function Browser({ dev }: { dev: Host }) {
         {state && !page && <p className="loading">Waiting for {state.url}...</p>}
         {page?.ok && (
           <div className="html">
-            <h4>{page.body.replace(/<[^>]*>/g, "")}</h4>
+            <h2>{page.body.replace(/<[^>]*>/g, "")}</h2>
             <hr />
             <address>
               {showIp(page.ip)}, port 80, status {page.status}
@@ -76,7 +76,7 @@ export function Browser({ dev }: { dev: Host }) {
         )}
         {page && !page.ok && (
           <div className="dead">
-            <h4>This page didn't make it</h4>
+            <h2>This page didn't make it</h2>
             <p>{page.error}.</p>
             <button type="button" onClick={() => go(state.url)}>
               Try again
