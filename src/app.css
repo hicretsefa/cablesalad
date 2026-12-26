@@ -33,6 +33,24 @@ body,
 body {
   background: var(--desk);
 }
+.boot {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 24px;
+  background: #1c6754;
+  color: #e4f2ea;
+  font-size: 17px;
+  text-align: center;
+}
+.boot b {
+  font-size: 54px;
+  font-weight: 850;
+  font-stretch: 125%;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
 button,
 input,
 select,
