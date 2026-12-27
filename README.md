@@ -52,7 +52,7 @@ It's plain TypeScript. React draws the cards and the paper, the envelopes are on
 ```bash
 npm install
 npm run dev      # localhost:3102
-npm test         # 117 tests, takes about a second
+npm test         # 119 tests, takes about a second
 npm run e2e      # a real browser drags real cables
 ```
 
