@@ -87,6 +87,37 @@ test("parts come out of the tray, by click and by drag", async ({ page }) => {
   await expect(gear(page, /,/)).toHaveCount(2);
 });
 
+test("click a computer and its card opens", async ({ page }) => {
+  await start(page);
+  await settled(page);
+  const pc = gear(page, "PC1");
+  const [drawn, button] = [await pc.locator("xpath=..").locator("svg").first().boundingBox(), await pc.boundingBox()];
+  if (!drawn || !button) throw new Error("PC1 is not on the mat");
+  // the button is invisible, so nobody noticed that it was half a computer too far to the right
+  expect(Math.abs(drawn.x - button.x) + Math.abs(drawn.y - button.y)).toBeLessThan(2);
+  const [x, y] = [button.x + button.width / 2, button.y + button.height / 2];
+  const tap = () => (phone(page) ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  await tap();
+  const card = page.getByRole("region", { name: "PC1", exact: true });
+  await expect(card).toBeVisible();
+  await card.getByRole("button", { name: "Close" }).click();
+  await expect(card).toHaveCount(0);
+});
+
+test("a tap opens the card and presses nothing inside it", async ({ page }) => {
+  test.skip(!phone(page), "a mouse only clicks once");
+  await start(page);
+  await settled(page);
+  // PC2 is the lowest one, the card comes up right under the finger
+  const box = await gear(page, "PC2").boundingBox();
+  if (!box) throw new Error("no PC2");
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.6);
+  await expect(page.getByRole("region", { name: "PC2", exact: true })).toBeVisible();
+  await page.waitForTimeout(400);
+  await expect(gear(page, "PC2")).toHaveAttribute("aria-label", /10\.0\.1\.11/);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+});
+
 test("type commands like on a real router", async ({ page }) => {
   await office(page);
   await pick(page, "R1", "Terminal");

@@ -141,6 +141,7 @@ export function Stage({ intro }: { intro: boolean }) {
   const world = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, P>());
   const grab = useRef<Grab | null>(null);
+  const handled = useRef(false);
   const devs = useRef(new Map<string, HTMLElement>());
 
   useLayoutEffect(() => {
@@ -200,8 +201,18 @@ export function Stage({ intro }: { intro: boolean }) {
       if (pad) pan(-e.deltaX, -e.deltaY);
       else zoomAt(s, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016) * (e.deltaMode === 1 ? 30 : 1)));
     };
+    // after a tap the browser also clicks on whatever is under the finger by then. a card just slid in there,
+    // so opening PC2 pressed its DHCP button too
+    const lift = (e: TouchEvent) => {
+      if (handled.current && e.cancelable) e.preventDefault();
+      handled.current = false;
+    };
     el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
+    el.addEventListener("touchend", lift);
+    return () => {
+      el.removeEventListener("wheel", wheel);
+      el.removeEventListener("touchend", lift);
+    };
   }, []);
 
   const finishWire = (hit: Hit) => {
@@ -317,6 +328,7 @@ export function Stage({ intro }: { intro: boolean }) {
     const s = { x: e.clientX, y: e.clientY };
     pointers.current.delete(e.pointerId);
     const g = grab.current;
+    handled.current = g !== null;
     if (g?.is === "pinch") {
       const [rest] = pointers.current.values();
       grab.current = rest ? { is: "pan", from: rest, last: rest } : null;
