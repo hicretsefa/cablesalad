@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { gear, phone, pick, port, recipe, settled, start, type } from "./lab.ts";
+import { gear, office, phone, pick, port, recipe, settled, start, type } from "./lab.ts";
 
 const ticket = (page: Page, id: string) => start(page, `#ticket=${id}`);
 
 test("opens and somebody is already using the network", async ({ page }) => {
   const bad = await start(page);
   await expect(page).toHaveTitle(/Cablesalad/);
-  await expect(gear(page, /,/)).toHaveCount(5);
+  await expect(gear(page, /,/)).toHaveCount(phone(page) ? 4 : 5);
   if (phone(page)) await page.getByRole("button", { name: "Show the packet list" }).click();
   await expect(page.locator(".rows").getByRole("button", { name: "get" }).first()).toBeVisible({ timeout: 15_000 });
   expect(bad).toEqual([]);
@@ -50,7 +50,7 @@ test("a cable also works with two clicks, and esc drops it", async ({ page }) =>
 });
 
 test("pull a plug out, put it somewhere else, undo both", async ({ page }) => {
-  await start(page);
+  await office(page);
   await settled(page);
   const [from, to] = [await port(page, "SW1", 1), await port(page, "SW1", 5)];
   await page.mouse.move(from.x, from.y + 8);
@@ -88,7 +88,7 @@ test("parts come out of the tray, by click and by drag", async ({ page }) => {
 });
 
 test("type commands like on a real router", async ({ page }) => {
-  await start(page);
+  await office(page);
   await pick(page, "R1", "Terminal");
   await type(page, "en", "conf t", "int g0/2", "ip address 10.0.9.1 255.255.255.0", "no shut", "end");
   const log = page.getByRole("log");
@@ -109,7 +109,7 @@ test("type commands like on a real router", async ({ page }) => {
 });
 
 test("the forms type the commands for you", async ({ page }) => {
-  await start(page);
+  await office(page);
   await pick(page, "PC1", "Setup");
   await page.getByLabel("IP address / mask").fill("10.0.1.300");
   await page.getByRole("button", { name: "Save" }).click();
@@ -123,7 +123,7 @@ test("the forms type the commands for you", async ({ page }) => {
 });
 
 test("a packet that dies tells you why", async ({ page }) => {
-  await start(page);
+  await office(page);
   await pick(page, "PC2", "Terminal");
   await type(page, "ping -n 1 192.168.7.7");
   await expect(page.locator(".note")).toContainText(/no route|route to/i, { timeout: 20_000 });
@@ -190,7 +190,7 @@ test("toss it, then send the same broken lab to a friend", async ({ page, browse
 test("a link that got cut off is not the end of the world", async ({ page }) => {
   const bad = await start(page, "#lab=rubbish");
   await expect(page.locator(".toast")).toContainText("couldn't open that link");
-  await expect(gear(page, /,/)).toHaveCount(5);
+  await expect(gear(page, /,/)).toHaveCount(phone(page) ? 4 : 5);
   expect(bad).toEqual([]);
 });
 
@@ -212,7 +212,7 @@ test("everything works without a mouse", async ({ page }) => {
 });
 
 test("nothing for axe to complain about", async ({ page }) => {
-  await start(page);
+  await office(page);
   const found: string[] = [];
   const look = async (what: string) => {
     await page.waitForTimeout(400);

@@ -6,7 +6,7 @@ import { Switch } from "../engine/switch.ts";
 import { type Device, type Kind, type Link, type Port, World } from "../engine/world.ts";
 import type { Result } from "../tickets/bench.ts";
 import { check } from "../tickets/bench.ts";
-import { WELCOME } from "../tickets/recipes.ts";
+import { POCKET, WELCOME } from "../tickets/recipes.ts";
 import { idsOf, TICKETS, type Ticket } from "../tickets/tickets.ts";
 import { type Tossed, toss as tossLab } from "../tickets/toss.ts";
 import { Console } from "./console.ts";
@@ -376,9 +376,11 @@ export function solveIt() {
   }
 }
 
+const example = () => (innerWidth < 600 && innerHeight > innerWidth ? POCKET : WELCOME);
+
 export function backToMine() {
   set({ job: null, desk: !small() });
-  open(mine() ?? WELCOME);
+  open(mine() ?? example());
 }
 
 const mine = () => read(drawer.get("lab"));
@@ -433,6 +435,6 @@ export function receive(found: Found): boolean {
 export function begin(found: Found): boolean {
   if (receive(found)) return false;
   const old = mine();
-  open(old ?? WELCOME);
+  open(old ?? example());
   return !old && found === null;
 }

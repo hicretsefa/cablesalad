@@ -25,6 +25,23 @@ export const WELCOME: Lab = lab(
   ["PC1 SW1:f0/1 yellow", "PC2 SW1:f0/2 white", "SW1:f0/8 R1:g0/0 blue", "R1:g0/1 SRV red"],
 );
 
+/** same idea for a phone that stands up. one switch, everything hangs from it, and you can read the labels */
+export const POCKET: Lab = lab(
+  "Pocket office",
+  {
+    PC1: ["pc", 576, 950, "ip 10.0.1.10/24\ndns 10.0.1.5"],
+    PC2: ["pc", 728, 1010, "ip 10.0.1.11/24\ndns 10.0.1.5"],
+    SW1: ["switch", 725, 715],
+    SRV: [
+      "server",
+      881,
+      965,
+      "ip 10.0.1.5/24\nservice http You found the intranet. There's not much here.\nservice dns\nrecord intranet.local 10.0.1.5",
+    ],
+  },
+  ["PC1 SW1:f0/1 yellow", "PC2 SW1:f0/5 white", "SRV SW1:f0/8 red"],
+);
+
 const rip = (a: string, b: string, c: string) =>
   `${up("g0/0", a) + up("g0/1", b, P30) + up("g0/2", c, P30)}router rip\nnetwork 10.0.0.0`;
 

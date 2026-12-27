@@ -2038,6 +2038,11 @@ select {
 
 /* ---- phones ---- */
 
+@media (max-width: 340px) {
+  .top .menu svg {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   :root {
     --gap: 8px;
@@ -2050,7 +2055,7 @@ select {
     padding: 3px 8px 2px 4px;
   }
   .logo {
-    width: 122px;
+    width: clamp(78px, 100vw - 264px, 122px);
   }
   .labname,
   .zoom,
@@ -2189,6 +2194,7 @@ select {
     position: fixed;
     right: 8px;
     top: 58px;
+    padding: 8px 14px;
   }
   /* 16px or ios zooms in on every input */
   .side input:not(.nametape),

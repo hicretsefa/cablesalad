@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyConfig, type Lab, load, make, read, save } from "../src/engine/file.ts";
 import { World } from "../src/engine/world.ts";
 import { check } from "../src/tickets/bench.ts";
-import { RECIPES } from "../src/tickets/recipes.ts";
+import { POCKET, RECIPES } from "../src/tickets/recipes.ts";
 import { idsOf, TICKETS, type Ticket } from "../src/tickets/tickets.ts";
 import { toss } from "../src/tickets/toss.ts";
 
@@ -44,8 +44,10 @@ describe.each(TICKETS.map((t) => [t.id, t] as const))("ticket %s", (_, t) => {
   });
 });
 
+const LABS = [...RECIPES.map((r) => [r.id, r.lab] as const), ["pocket", POCKET] as const];
+
 describe("recipes", () => {
-  it.each(RECIPES.map((r) => [r.id, r.lab] as const))("%s loads clean", (_, l) => {
+  it.each(LABS)("%s loads clean", (_, l) => {
     const { world, errors } = load(l);
     world.run(20_000);
     expect(errors).toEqual([]);
@@ -54,20 +56,17 @@ describe("recipes", () => {
 });
 
 describe("toss", () => {
-  it.each(RECIPES.filter((r) => r.id !== "empty").map((r) => [r.id, r.lab] as const))(
-    "breaks %s in a way that can be checked",
-    (_, l) => {
-      const seen = new Set<string>();
-      for (let seed = 1; seed <= 12; seed++) {
-        const t = toss(l, seed);
-        if ("error" in t) throw new Error(t.error);
-        seen.add(t.broke);
-        expect(check(t.ticket.lab, idsOf(l), t.ticket.goals).some((g) => !g.ok)).toBe(true);
-        expect(check(l, idsOf(l), t.ticket.goals).every((g) => g.ok)).toBe(true); // the healthy version passes
-      }
-      expect(seen.size).toBeGreaterThan(3);
-    },
-  );
+  it.each(LABS.filter(([id]) => id !== "empty"))("breaks %s in a way that can be checked", (_, l) => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const t = toss(l, seed);
+      if ("error" in t) throw new Error(t.error);
+      seen.add(t.broke);
+      expect(check(t.ticket.lab, idsOf(l), t.ticket.goals).some((g) => !g.ok)).toBe(true);
+      expect(check(l, idsOf(l), t.ticket.goals).every((g) => g.ok)).toBe(true); // the healthy version passes
+    }
+    expect(seen.size).toBeGreaterThan(3);
+  });
 
   it("refuses to break what doesn't work", () => {
     expect(toss(RECIPES[RECIPES.length - 1].lab, 1)).toHaveProperty("error");

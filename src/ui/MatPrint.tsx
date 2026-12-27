@@ -107,7 +107,7 @@ export const MatPrint = memo(function MatPrint({ mat, intro }: { mat: string; in
             in a browser tab
           </text>
           <text className="matlead" x={TITLE.x0 + 2} y={609}>
-            Drag from port to port, click a computer, type ping.
+            Drag from port to port, {matchMedia("(pointer: coarse)").matches ? "tap" : "click"} a computer, type ping.
           </text>
         </g>
       )}

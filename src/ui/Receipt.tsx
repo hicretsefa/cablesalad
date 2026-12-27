@@ -9,6 +9,7 @@ import {
   restart,
   say,
   set,
+  small,
   solveIt,
   takeTicket,
   tossIt,
@@ -37,6 +38,9 @@ function Barcode({ text }: { text: string }) {
 
 const no = (i: number) => String(4100 + i * 7).padStart(5, "0");
 
+/** on a phone these two float over the mat, so the camera has to know about them */
+const above = () => (small() ? "top" : undefined);
+
 export function Receipt() {
   const job = useLab((s) => s.job);
   const desk = useLab((s) => s.desk);
@@ -44,7 +48,7 @@ export function Receipt() {
   if (picked || !desk) {
     if (job) return <Stub />;
     return picked ? null : (
-      <button type="button" className="deskbutton" onClick={() => set({ desk: true })}>
+      <button type="button" className="deskbutton" data-cover={above()} onClick={() => set({ desk: true })}>
         Tickets
       </button>
     );
@@ -247,6 +251,7 @@ function Stub() {
     <button
       type="button"
       className={job.solved ? "stub solved" : "stub"}
+      data-cover={above()}
       onClick={() => set({ picked: null, desk: true })}
     >
       <b>{job.ticket.subject}</b>

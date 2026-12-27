@@ -15,6 +15,12 @@ export async function start(page: Page, hash = "") {
   return bad;
 }
 
+/** phones start with a smaller lab. this one has the router in it */
+export async function office(page: Page) {
+  await start(page);
+  if (phone(page)) await recipe(page, /Small office/);
+}
+
 export const phone = (page: Page) => (page.viewportSize()?.width ?? 0) < 760;
 
 /** a device on the mat */

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { openPage } from "../engine/tools.ts";
-import { WELCOME } from "../tickets/recipes.ts";
+import { POCKET, WELCOME } from "../tickets/recipes.ts";
 import { Card } from "./Card.tsx";
 import { fitAll } from "./camera.ts";
 import { calm, start, togglePause } from "./clock.ts";
@@ -58,7 +58,7 @@ export function App({ fresh }: { fresh: boolean }) {
   const job = useLab((s) => s.job);
   const gen = useLab(() => sim.gen);
   const [first] = useState(gen);
-  const intro = !job && title === WELCOME.title;
+  const intro = !job && (title === WELCOME.title || title === POCKET.title);
 
   useEffect(() => {
     start();

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ip, showIp } from "../src/engine/addr.ts";
 import { load } from "../src/engine/file.ts";
 import { Host } from "../src/engine/host.ts";
-import { RECIPES, WELCOME } from "../src/tickets/recipes.ts";
+import { POCKET, RECIPES, WELCOME } from "../src/tickets/recipes.ts";
 import { idsOf, TICKETS } from "../src/tickets/tickets.ts";
 import { toss } from "../src/tickets/toss.ts";
 import { along, boxOf, cableEnd, distTo, hang, pointAt, portSpot, rail, SIZE } from "../src/ui/geometry.ts";
@@ -63,7 +63,7 @@ describe("cables on the mat", () => {
   });
 
   it("no lab starts with devices on top of each other", () => {
-    for (const lab of [...TICKETS, ...RECIPES].map((x) => x.lab)) {
+    for (const lab of [...[...TICKETS, ...RECIPES].map((x) => x.lab), POCKET]) {
       const boxes = lab.devices.map((d) => boxOf([d]));
       boxes.forEach((p, i) => {
         for (const q of boxes.slice(i + 1)) {
